@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Program 90 dni · Tomasz Świadomość</title>
+<style>
+:root{
+  --bg:#06090F; --bg2:#0A0E16; --panel:#0E141F; --panel2:#121A28;
+  --line:#1D2735; --line2:#28374B;
+  --tx:#EAEEF6; --mut:#9AA6B8; --mut2:#6C7889;
+  --gold:#C9A24B; --gold2:#E0BE6E; --goldsoft:rgba(201,162,75,.14);
+  --green:#5FBF8A;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:radial-gradient(1200px 700px at 50% -180px,#111a28 0%,var(--bg2) 45%,var(--bg) 100%);
+  color:var(--tx);font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  line-height:1.6;-webkit-font-smoothing:antialiased;min-height:100vh;
+}
+.wrap{max-width:920px;margin:0 auto;padding:0 20px}
+
+/* top bar */
+.topbar{position:sticky;top:0;z-index:50;background:rgba(6,9,15,.86);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.topbar .inner{display:flex;align-items:center;gap:16px;padding:12px 20px;max-width:920px;margin:0 auto}
+.brand{font-weight:700;letter-spacing:.3px;font-size:15px;white-space:nowrap}
+.brand span{color:var(--gold)}
+.tb-prog{flex:1;display:flex;align-items:center;gap:10px;min-width:0}
+.bar{flex:1;height:7px;background:#141c28;border-radius:20px;overflow:hidden;border:1px solid var(--line)}
+.bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--gold2));border-radius:20px;transition:width .4s ease}
+.tb-pct{font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
+.reset{font-size:11px;color:var(--mut2);background:none;border:1px solid var(--line);border-radius:8px;padding:5px 9px;cursor:pointer;white-space:nowrap}
+.reset:hover{color:var(--tx);border-color:var(--line2)}
+
+/* hero */
+.hero{padding:64px 0 34px;text-align:center}
+.eyebrow{color:var(--gold);font-size:12px;letter-spacing:3px;text-transform:uppercase;font-weight:600}
+.hero h1{font-size:40px;line-height:1.12;margin:16px 0 14px;letter-spacing:-.5px;font-weight:800}
+.hero p{color:var(--mut);max-width:620px;margin:0 auto;font-size:16.5px}
+.stats{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin-top:30px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 20px;min-width:112px}
+.stat b{display:block;font-size:24px;color:var(--gold2);font-weight:800}
+.stat span{font-size:12px;color:var(--mut);letter-spacing:.3px}
+
+/* phase */
+.phase{margin:44px 0 8px}
+.phase-head{display:flex;align-items:baseline;gap:14px;padding-bottom:8px;border-bottom:1px solid var(--line);margin-bottom:20px}
+.phase-num{color:var(--gold);font-size:13px;letter-spacing:2px;text-transform:uppercase;font-weight:700}
+.phase-head h2{font-size:23px;font-weight:800;letter-spacing:-.3px}
+.phase-head .sub{color:var(--mut2);font-size:13px;margin-left:auto}
+
+/* week card */
+.week{background:var(--panel);border:1px solid var(--line);border-radius:16px;margin-bottom:14px;overflow:hidden;transition:border-color .2s}
+.week.open{border-color:var(--line2)}
+.wk-head{display:flex;align-items:center;gap:16px;padding:18px 20px;cursor:pointer;user-select:none}
+.wk-head:hover{background:var(--panel2)}
+.wk-no{flex:none;width:46px;height:46px;border-radius:12px;border:1px solid var(--gold);color:var(--gold2);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;background:var(--goldsoft)}
+.wk-no b{font-size:17px;font-weight:800}
+.wk-no span{font-size:8.5px;letter-spacing:.5px;color:var(--gold);text-transform:uppercase;margin-top:2px}
+.wk-t{flex:1;min-width:0}
+.wk-t h3{font-size:17.5px;font-weight:700;letter-spacing:-.2px}
+.wk-t p{color:var(--mut);font-size:13.5px;margin-top:2px}
+.wk-meta{display:flex;align-items:center;gap:12px;flex:none}
+.wk-count{font-size:12px;color:var(--mut2);font-variant-numeric:tabular-nums}
+.ring{--p:0;width:34px;height:34px;border-radius:50%;background:conic-gradient(var(--gold) calc(var(--p)*1%),#1a2432 0);display:flex;align-items:center;justify-content:center}
+.ring i{width:26px;height:26px;border-radius:50%;background:var(--panel);display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--mut);font-weight:700}
+.week.done .ring i{color:var(--green)}
+.chev{color:var(--mut2);transition:transform .25s;font-size:13px}
+.week.open .chev{transform:rotate(90deg)}
+
+/* body */
+.wk-body{display:none;padding:2px 20px 22px;border-top:1px solid var(--line)}
+.week.open .wk-body{display:block}
+.blk{margin-top:18px}
+.blk-l{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);font-weight:700;margin-bottom:8px}
+.blk p{color:var(--tx);font-size:15px}
+.blk .m{color:var(--mut)}
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+.tag{background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:5px 13px;font-size:13px;color:var(--tx)}
+.sesja{display:inline-flex;align-items:center;gap:8px;background:var(--goldsoft);border:1px solid rgba(201,162,75,.35);color:var(--gold2);border-radius:10px;padding:8px 14px;font-size:13.5px;font-weight:600}
+
+/* rytm */
+.rytm{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.rc{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:13px 14px}
+.rc .h{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700;color:var(--gold2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px}
+.rc p{font-size:13.5px;color:var(--mut)}
+
+/* tasks */
+.task{display:flex;align-items:flex-start;gap:12px;padding:11px 13px;border:1px solid var(--line);border-radius:11px;margin-bottom:8px;cursor:pointer;transition:.15s;background:var(--panel2)}
+.task:hover{border-color:var(--line2)}
+.task input{display:none}
+.box{flex:none;width:21px;height:21px;border-radius:6px;border:1.5px solid var(--line2);margin-top:1px;display:flex;align-items:center;justify-content:center;transition:.15s}
+.box svg{width:12px;height:12px;opacity:0;transform:scale(.6);transition:.15s}
+.task.checked .box{background:var(--gold);border-color:var(--gold)}
+.task.checked .box svg{opacity:1;transform:scale(1)}
+.task span{font-size:14.5px;transition:.15s}
+.task.checked span{color:var(--mut2);text-decoration:line-through}
+.ready{margin-top:16px;background:linear-gradient(180deg,rgba(201,162,75,.08),transparent);border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:10px;padding:12px 15px}
+.ready b{color:var(--gold2);font-size:12px;letter-spacing:1px;text-transform:uppercase;display:block;margin-bottom:3px}
+.ready p{font-size:14px;color:var(--tx)}
+
+/* daily grid (miesiąc 1) */
+.daily-leg{color:var(--mut);font-size:12.5px;margin-bottom:10px}
+.daily-count{color:var(--gold2);font-weight:700;font-size:11px;margin-left:8px;font-variant-numeric:tabular-nums}
+.days{display:flex;flex-direction:column;gap:8px}
+.day{display:flex;align-items:center;gap:12px;background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:9px 12px}
+.day.full{border-color:rgba(95,191,138,.4)}
+.day-no{flex:none;width:64px;font-size:13px;font-weight:700;color:var(--gold2)}
+.day .chips{display:flex;flex-wrap:wrap;gap:6px;flex:1}
+.chip{display:inline-flex;align-items:center;gap:6px;background:#0c121c;border:1px solid var(--line2);border-radius:999px;padding:4px 11px 4px 7px;font-size:12px;color:var(--mut);cursor:pointer;transition:.15s;user-select:none}
+.chip:hover{color:var(--tx)}
+.chip .cb{width:15px;height:15px;border-radius:5px;border:1.5px solid var(--mut2);display:flex;align-items:center;justify-content:center;transition:.15s}
+.chip .cb svg{width:9px;height:9px;opacity:0;transition:.15s}
+.chip.on{background:var(--goldsoft);border-color:var(--gold);color:var(--gold2)}
+.chip.on .cb{background:var(--gold);border-color:var(--gold)}
+.chip.on .cb svg{opacity:1}
+.day-done{flex:none;font-size:11px;color:var(--mut2);font-variant-numeric:tabular-nums;width:26px;text-align:right}
+.day.full .day-done{color:var(--green)}
+
+/* licznik trzeźwości */
+.sob{margin:8px 0 4px}
+.sob-card{background:linear-gradient(180deg,#111a29,#0b111c);border:1px solid var(--line2);border-radius:18px;padding:22px}
+.sob-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.sob-h{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);font-weight:700}
+.sob-edit,.sob-clear{font-size:11px;color:var(--mut);background:none;border:1px solid var(--line);border-radius:8px;padding:6px 11px;cursor:pointer}
+.sob-edit:hover,.sob-clear:hover{color:var(--tx);border-color:var(--line2)}
+.sob-clear{margin-top:12px;color:var(--mut2)}
+.sob-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.sob-box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;text-align:center}
+.sob-box b{display:block;font-size:40px;font-weight:800;color:var(--gold2);line-height:1;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+.sob-box span{display:block;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--mut);margin-top:8px}
+.sob-clock{display:block;font-size:12.5px;color:var(--mut2);margin-top:7px;font-variant-numeric:tabular-nums;font-style:normal}
+.sob-sub{color:var(--mut);font-size:13.5px;margin:6px 0 16px}
+.sob-form{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end}
+.sob-form label{display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--mut);letter-spacing:.3px}
+.sob-form input{background:var(--panel);border:1px solid var(--line2);border-radius:10px;padding:11px 12px;color:var(--tx);font-size:15px;font-family:inherit}
+.sob-form input:focus{outline:none;border-color:var(--gold)}
+.sob-form button{background:linear-gradient(90deg,var(--gold),var(--gold2));color:#161206;font-weight:800;border:none;border-radius:10px;padding:12px 18px;cursor:pointer;font-size:14px;white-space:nowrap}
+.sob-form button:hover{filter:brightness(1.06)}
+@media(max-width:640px){.sob-grid{grid-template-columns:1fr}.sob-form{grid-template-columns:1fr}}
+
+/* footer */
+.foot{margin:50px 0 40px;padding-top:22px;border-top:1px solid var(--line);color:var(--mut2);font-size:12.5px;text-align:center;line-height:1.7}
+.foot b{color:var(--mut)}
+@media(max-width:640px){
+  .hero h1{font-size:30px}
+  .rytm{grid-template-columns:1fr}
+  .wk-head{gap:12px;padding:15px 14px}
+  .wk-t p{display:none}
+  .brand{font-size:13px}
+  .phase-head .sub{display:none}
+  .day{flex-wrap:wrap}
+  .day-no{width:100%}
+  .day-done{width:auto}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="inner">
+    <div class="brand">Tomasz <span>Świadomość</span></div>
+    <div class="tb-prog">
+      <div class="bar"><i id="topbar"></i></div>
+      <div class="tb-pct" id="toppct">0%</div>
+    </div>
+    <button class="reset" id="resetBtn">Reset postępu</button>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">Mentoring indywidualny · 90 dni</div>
+    <h1>Twoja droga przez 90 dni</h1>
+    <p>Tu wiesz dokładnie, co dzieje się w każdym tygodniu, co robimy razem i na co masz być przygotowany. Jeden tydzień, jeden krok — bez chaosu i bez wielkich deklaracji.</p>
+    <div class="stats">
+      <div class="stat"><b>3</b><span>MIESIĄCE</span></div>
+      <div class="stat"><b>12</b><span>TYGODNI</span></div>
+      <div class="stat"><b>7</b><span>SESJI 1:1</span></div>
+      <div class="stat"><b>20 min</b><span>DZIENNIE</span></div>
+    </div>
+  </div>
+
+  <div id="sobriety" class="sob"></div>
+
+  <div id="app"></div>
+
+  <div class="foot">
+    <b>Program mentoringowy Świadome Nawyki · Tomasz Świadomość</b><br>
+    Program ma charakter rozwojowy, mentoringowy i edukacyjny. Nie jest terapią ani leczeniem medycznym i ich nie zastępuje.
+    Jeśli jesteś w kryzysie lub masz myśli samobójcze — skontaktuj się z lekarzem, terapeutą albo numerem alarmowym (112, 116 123).
+  </div>
+</div>
+
+<script>
+const DATA = [
+ { phase:"Miesiąc 1", tag:"Reset · fundament", sub:"Widzisz schemat i budujesz podstawy",
+   weeks:[
+    { n:1, theme:"Mapa startu i schematu", lead:"Poznajesz swój punkt startowy i to, co uruchamia stary schemat.",
+      robimy:["Badania krwi","Zdjęcie formy","Start kursu Świadome Nawyki"],
+      omawiamy:"Twoje nawyki, emocje i myśli oraz Twoje wyzwalacze — co, kiedy i dlaczego uruchamia powrót.",
+      sesja:"",
+      rytm:{rano:"Ustawiasz decyzję na dzień.",dzien:"Obserwujesz swoje wyzwalacze.",wieczor:"Refleksja bez oceniania siebie."},
+      zadania:["Zrobić podstawowe badania krwi","Zrobić zdjęcie formy „przed”","Rozpocząć kurs Świadome Nawyki","Wypisać swoje wyzwalacze"],
+      ready:"Szczerość wobec siebie i ~20 minut dziennie. Nikt Cię nie ocenia — zbierasz dane." },
+    { n:2, theme:"Cele, wizja i rytm", lead:"Ustalasz kierunek — po co naprawdę chcesz być wolny.",
+      robimy:["Cele","Wizja","Sprzyjające nawyki","6 sfer życia"],
+      omawiamy:"Czego chcesz w 6 sferach życia i jak wygląda Twoja wizja — żeby stary schemat miał czym zostać zastąpiony.",
+      sesja:"Hipnoza – rozmowa 1.5h",
+      rytm:{rano:"Intencja na dzień + poranna rutyna.",dzien:"Pilnujesz sprzyjających nawyków.",wieczor:"Co przybliżyło Cię do celu."},
+      zadania:["Rozpisać cele w 6 sferach życia","Zapisać swoją wizję","Wdrożyć 2 sprzyjające nawyki","Sesja hipnozy 1.5h"],
+      ready:"Pierwsza sesja hipnozy. Spokojnie — cały czas masz kontrolę, zaczynamy od Twojego bezpiecznego miejsca." },
+    { n:3, theme:"Medytacja i wizualizacja", lead:"Uspokajasz głowę i utrwalasz nowy obraz siebie.",
+      robimy:["Medytacja","Wizualizacja"],
+      omawiamy:"Powtarzasz i utrwalasz pracę z poprzedniego tygodnia — to tydzień regularności, nie nowych tematów.",
+      sesja:"",
+      rytm:{rano:"Krótka medytacja.",dzien:"Wizualizacja celu w spokojnym momencie.",wieczor:"Refleksja i domknięcie dnia."},
+      zadania:["Codzienna medytacja (np. 10 min)","Codzienna wizualizacja","Zapis w dzienniku"],
+      ready:"Regularność. Nuda powtarzania jest częścią procesu — tu buduje się rytm." },
+    { n:4, theme:"Nowa tożsamość", lead:"Domykasz miesiąc 1 nowym obrazem siebie.",
+      robimy:["Praca nad nową tożsamością"],
+      omawiamy:"Kim jest „nowy ja” w konkretnych sytuacjach dnia i czym różni się od starego schematu.",
+      sesja:"Hipnoza – rozmowa 1.5h",
+      rytm:{rano:"„Kim jestem dzisiaj?”",dzien:"Decyzje nowego ja.",wieczor:"Zbierasz dowody nowej tożsamości."},
+      zadania:["Spisać „stary ja vs nowy ja”","Codzienna decyzja nowego ja","Sesja hipnozy 1.5h"],
+      ready:"Pierwsze podsumowanie postępu — zobaczysz, co już się ruszyło." }
+   ]},
+ { phase:"Miesiąc 2", tag:"Przebudowa · test w realu", sub:"Sprawdzasz zmianę w życiu i idziesz głębiej",
+   weeks:[
+    { n:5, theme:"Głody i wyzwalacze", lead:"Przestajesz bać się głodu — dostajesz narzędzie na atak.",
+      robimy:["Protokół na głód","Ekspozycja kontrolowana"],
+      omawiamy:"Co naprawdę siedzi pod głodem i jak reagować w pierwszych 10 minutach, zanim ruszy stary automat.",
+      sesja:"Hipnoza – rozmowa 1.5h",
+      rytm:{rano:"Ćwiczenie oddechu z protokołu.",dzien:"Log wyzwalaczy — co i kiedy.",wieczor:"Jak minęły trudne momenty."},
+      zadania:["Nauczyć się protokołu na głód","Prowadzić log wyzwalaczy","Ćwiczenie oddechu 1× dziennie","Sesja hipnozy 1.5h"],
+      ready:"Świadome mierzenie się z wyzwalaczami zamiast unikania. Masz plan na trudną chwilę." },
+    { n:6, theme:"Relacje", lead:"Zaczynasz naprawiać najważniejsze relacje i ustawiać granice.",
+      robimy:["Rozmowy naprawcze","Ustawianie granic","Przeprosiny"],
+      omawiamy:"Kogo chcesz odzyskać, jak przeprosić bez tłumaczenia się i jak mówić „nie” wobec starego towarzystwa.",
+      sesja:"Hipnoza – rozmowa 1.5h",
+      rytm:{rano:"Zaplanuj 1 gest naprawczy.",dzien:"Trzymasz granice wobec wyzwalaczy społecznych.",wieczor:"Co zrobiłeś dla relacji."},
+      zadania:["Zrobić listę relacji","Przeprowadzić 1 rozmowę naprawczą","Przygotować gotowe zdania na „nie”","Sesja hipnozy 1.5h"],
+      ready:"Dyskomfort. Naprawa relacji bywa trudna, ale to ona zdejmuje najwięcej wstydu." },
+    { n:7, theme:"Check finansów i formy", lead:"Widzisz twardy progres — ile odzyskałeś i jak zmienia się forma.",
+      robimy:["Check finansów","Plan na długi / inwestycje","Check formy"],
+      omawiamy:"Ile schemat już Cię NIE kosztuje, co zrobić z odzyskaną kwotą i jak wygląda Twoja forma w porównaniu ze startem.",
+      sesja:"",
+      rytm:{rano:"Zapis wydatków.",dzien:"Nawyki formy (sen, ruch, posiłki).",wieczor:"Odłóż kwotę z „odzysku”."},
+      zadania:["Policzyć odzysk finansowy (przed/po)","Ustawić plan na długi","Porównać zdjęcia formy","Utrzymać nawyki formy"],
+      ready:"Uczciwe spojrzenie na finanse — bez wstydu. To dowód progresu, nie kolejny bicz." },
+    { n:8, theme:"Przegląd i utrwalenie", lead:"Sprawdzasz, co się ruszyło, i utrwalasz nowego ja.",
+      robimy:["Przegląd celów (z tyg. 2)","Stary vs nowy ja"],
+      omawiamy:"Co realnie zmieniło się w 6 sferach życia i jak nowy ja podejmuje codzienne decyzje.",
+      sesja:"Hipnoza – rozmowa 1.5h",
+      rytm:{rano:"Decyzja nowego ja.",dzien:"Działasz z celu, nie z impulsu.",wieczor:"Rachunek dnia."},
+      zadania:["Przegląd 6 sfer życia","Codzienna decyzja + zapis","Sesja hipnozy 1.5h"],
+      ready:"Półmetek. Od teraz stopniowo przejmujesz stery — wchodzimy w samodzielność." }
+   ]},
+ { phase:"Miesiąc 3", tag:"Przypieczętowanie · samodzielność", sub:"Wynik ma trzymać bez codziennego wsparcia",
+   weeks:[
+    { n:9, theme:"Własny system", lead:"Zaczynasz prowadzić się sam.",
+      robimy:["Własny system","Rutyna dnia – solo","Plan na wyzwalacze"],
+      omawiamy:"Jak wygląda Twój dzień idealny i Twój plan na wyzwalacze — Twoimi słowami, bez przypominania z zewnątrz.",
+      sesja:"Hipnoza – rozmowa 1.5h",
+      rytm:{rano:"Twoja rutyna — bez przypominania.",dzien:"Decyzje podejmujesz solo.",wieczor:"Meldunek robisz sam."},
+      zadania:["Rozpisać własną rutynę dnia","Zapisać plan na wyzwalacze","Prowadzić meldunki solo"],
+      ready:"Rzadszy kontakt (co 2 dni). To celowe — budujesz swoją siłę, nie zostajesz sam." },
+    { n:10, theme:"Sens i cel", lead:"Wypełniasz pustkę po schemacie czymś większym.",
+      robimy:["Sens i cel na 6–12 mies.","Pasja / rozwój","Pomaganie innym"],
+      omawiamy:"Po co chcesz być wolny na dłużej i co zdrowo zastąpi to, co dawał schemat.",
+      sesja:"",
+      rytm:{rano:"Mały krok w stronę celu.",dzien:"Jedna rzecz, która daje sens.",wieczor:"Refleksja o kierunku."},
+      zadania:["Wyznaczyć 1 duży cel na 6–12 mies.","Zrobić pierwszy krok","Zdefiniować pasję / obszar rozwoju"],
+      ready:"Myślenie o przyszłości, nie tylko o problemie. Człowiek z celem nie potrzebuje uciekać." },
+    { n:11, theme:"Uodpornienie", lead:"Uodparniasz się na przyszłe kryzysy.",
+      robimy:["Plan na ryzyko","Sieć wsparcia"],
+      omawiamy:"Które momenty będą trudne (święta, rocznice, stres, stara paczka) i co dokładnie robisz, gdy przyjdą.",
+      sesja:"",
+      rytm:{rano:"Świadomość dzisiejszego ryzyka.",dzien:"Trzymasz się planu.",wieczor:"Co zadziałało, co poprawić."},
+      zadania:["Zrobić mapę ryzyka","Spisać plan kryzysowy (1 kartka)","Odezwać się do osoby wsparcia"],
+      ready:"Przećwiczymy trudne scenariusze na sucho — żebyś miał gotowy plan, nie panikę." },
+    { n:12, theme:"Przypieczętowanie", lead:"Domykasz proces i widzisz całą swoją drogę.",
+      robimy:["Powtórne badania krwi i formy","Skala: start – koniec","Rozmowa końcowa"],
+      omawiamy:"Porównanie startu z metą — badania, zdjęcia, spokój głowy — i plan na życie po programie.",
+      sesja:"Rozmowa końcowa + hipnoza domykająca",
+      rytm:{rano:"Wdzięczność za drogę.",dzien:"Nowy ja jako norma.",wieczor:"Plan na jutro po programie."},
+      zadania:["Zrobić badania krwi „po”","Zrobić zdjęcia formy „po”","Porównać skalę start vs koniec","Przygotować plan na 6 miesięcy","Refleksja: „kim byłem – kim jestem”"],
+      ready:"Życie po programie — z jasnym planem, siecią wsparcia i dowodami, że dasz radę." }
+   ]}
+];
+
+const KEY="tsProgress90";
+let state=JSON.parse(localStorage.getItem(KEY)||"{}");
+const chk=(svg=>svg)('<svg viewBox="0 0 24 24" fill="none" stroke="#0b0b0b" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg>');
+const ico={rano:"☀",dzien:"◐",wieczor:"☾"};
+const rl={rano:"Rano",dzien:"W dzień",wieczor:"Wieczorem"};
+const RUBRICS=[{key:'poranna',short:'Poranna'},{key:'wieczorna',short:'Wieczorna'},{key:'suple',short:'Suplem.'},{key:'plan',short:'Plan dnia'},{key:'lista',short:'Checklista'}];
+
+function totalTasks(){let t=0;DATA.forEach(p=>p.weeks.forEach(w=>t+=w.zadania.length));return t;}
+function doneTasks(){return Object.keys(state).filter(k=>k[0]==='w'&&state[k]).length;}
+
+function render(){
+  const app=document.getElementById('app');
+  app.innerHTML=DATA.map((p,pi)=>`
+    <section class="phase">
+      <div class="phase-head">
+        <span class="phase-num">${p.phase} — ${p.tag}</span>
+        <span class="sub">${p.sub}</span>
+      </div>
+      ${p.weeks.map(w=>weekHTML(w,true)).join('')}
+    </section>`).join('');
+  app.querySelectorAll('.wk-head').forEach(h=>h.addEventListener('click',()=>h.parentElement.classList.toggle('open')));
+  app.querySelectorAll('.task').forEach(t=>t.addEventListener('click',()=>{
+    const id=t.dataset.id;state[id]=!state[id];localStorage.setItem(KEY,JSON.stringify(state));
+    t.classList.toggle('checked',!!state[id]);updateWeek(t.closest('.week'));updateTop();
+  }));
+  app.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{
+    const id=c.dataset.id;state[id]=!state[id];localStorage.setItem(KEY,JSON.stringify(state));
+    c.classList.toggle('on',!!state[id]);updateDay(c.closest('.day'));updateDaily(c.closest('.week'));
+  }));
+  DATA.forEach((p,pi)=>p.weeks.forEach(w=>{const el=document.getElementById('wk'+w.n);updateWeek(el);el.querySelectorAll('.day').forEach(updateDay);updateDaily(el);}));
+  updateTop();
+}
+
+function weekHTML(w,isM1){
+  const tags=w.robimy.map(r=>`<span class="tag">${r}</span>`).join('');
+  const tasks=w.zadania.map((z,i)=>{const id='w'+w.n+'t'+i;const c=state[id]?'checked':'';
+    return `<label class="task ${c}" data-id="${id}"><span class="box">${chk}</span><span>${z}</span></label>`;}).join('');
+  const rytm=Object.keys(w.rytm).map(k=>`<div class="rc"><div class="h">${ico[k]} ${rl[k]}</div><p>${w.rytm[k]}</p></div>`).join('');
+  return `<div class="week" id="wk${w.n}">
+    <div class="wk-head">
+      <div class="wk-no"><b>${w.n}</b><span>tydzień</span></div>
+      <div class="wk-t"><h3>${w.theme}</h3><p>${w.lead}</p></div>
+      <div class="wk-meta">
+        <span class="wk-count"></span>
+        <div class="ring"><i></i></div>
+        <span class="chev">▶</span>
+      </div>
+    </div>
+    <div class="wk-body">
+      <div class="blk"><div class="blk-l">Co Cię czeka</div><p class="m">${w.lead}</p></div>
+      <div class="blk"><div class="blk-l">Co robimy</div><div class="tags">${tags}</div></div>
+      <div class="blk"><div class="blk-l">Co omawiamy</div><p>${w.omawiamy}</p></div>
+      ${w.sesja?`<div class="blk"><div class="blk-l">Sesja</div><span class="sesja">✦ ${w.sesja}</span></div>`:''}
+      <div class="blk"><div class="blk-l">Rytm dnia</div><div class="rytm">${rytm}</div></div>
+      ${isM1?dailyHTML(w):''}
+      <div class="blk"><div class="blk-l">Twoje zadania (tygodniowe)</div>${tasks}</div>
+      <div class="ready"><b>Na co bądź gotowy</b><p>${w.ready}</p></div>
+    </div>
+  </div>`;
+}
+
+function dailyHTML(w){
+  const start=(w.n-1)*7+1;
+  let rows='';
+  for(let d=start;d<start+7;d++){
+    const chips=RUBRICS.map(r=>{const id='d'+d+'-'+r.key;const on=state[id]?'on':'';
+      return `<label class="chip ${on}" data-id="${id}"><i class="cb">${chk}</i>${r.short}</label>`;}).join('');
+    rows+=`<div class="day"><div class="day-no">Dzień ${d}</div><div class="chips">${chips}</div><span class="day-done"></span></div>`;
+  }
+  return `<div class="blk"><div class="blk-l">Codzienny plan — dni ${start}–${start+6} <span class="daily-count"></span></div>
+    <p class="daily-leg">Codziennie odhaczasz: Poranna rutyna · Wieczorna rutyna · Suplementacja · Plan dnia · Check lista.</p>
+    <div class="days">${rows}</div></div>`;
+}
+function updateDay(el){
+  const chips=el.querySelectorAll('.chip');const on=[...chips].filter(c=>c.classList.contains('on')).length;
+  el.querySelector('.day-done').textContent=on+'/'+chips.length;
+  el.classList.toggle('full',on===chips.length);
+}
+function updateDaily(el){
+  const wc=el.querySelector('.daily-count');if(!wc)return;
+  const chips=el.querySelectorAll('.day .chip');const on=[...chips].filter(c=>c.classList.contains('on')).length;
+  wc.textContent=on+'/'+chips.length;
+}
+function updateWeek(el){
+  const boxes=el.querySelectorAll('.task');const done=[...boxes].filter(b=>b.classList.contains('checked')).length;
+  const pct=Math.round(done/boxes.length*100);
+  el.querySelector('.wk-count').textContent=done+'/'+boxes.length;
+  el.querySelector('.ring').style.setProperty('--p',pct);
+  el.querySelector('.ring i').textContent=pct===100?'✓':pct+'%';
+  el.classList.toggle('done',pct===100);
+}
+function updateTop(){
+  const pct=Math.round(doneTasks()/totalTasks()*100);
+  document.getElementById('topbar').style.width=pct+'%';
+  document.getElementById('toppct').textContent=pct+'%';
+}
+/* --- licznik trzeźwości --- */
+const SKEY="tsSobriety";
+let sob=JSON.parse(localStorage.getItem(SKEY)||"null");
+function renderSob(){
+  const el=document.getElementById('sobriety');if(!el)return;
+  if(!sob||!sob.start){sobForm(el,null);return;}
+  el.innerHTML=`<div class="sob-card">
+     <div class="sob-top"><span class="sob-h">✦ Licznik trzeźwości</span><button class="sob-edit" id="sobEdit">Zmień</button></div>
+     <div class="sob-grid">
+       <div class="sob-box"><b id="sobDays">–</b><span>dni na czysto</span><i class="sob-clock" id="sobClock"></i></div>
+       <div class="sob-box"><b id="sobMoney">–</b><span>zaoszczędzone</span><i class="sob-clock" id="sobFrom"></i></div>
+     </div></div>`;
+  document.getElementById('sobEdit').onclick=()=>sobForm(el,sob);
+  tickSob();
+}
+function sobForm(el,pre){
+  el.innerHTML=`<div class="sob-card">
+    <div class="sob-h">✦ Licznik trzeźwości</div>
+    <p class="sob-sub">Ustaw datę, od której jesteś na czysto, i ile dziennie wydawałeś — licznik policzy dni i zaoszczędzone pieniądze. Liczy się sam każdego dnia.</p>
+    <div class="sob-form">
+      <label>Data startu<input type="date" id="sobStart" value="${pre?pre.start:''}"></label>
+      <label>Ile dziennie? (zł)<input type="number" min="0" step="1" id="sobRate" placeholder="np. 50" value="${pre&&pre.rate?pre.rate:''}"></label>
+      <button id="sobGo">${pre?'Zapisz':'Uruchom licznik'}</button>
+    </div>
+    ${pre?'<button class="sob-clear" id="sobClear">Wyłącz licznik</button>':''}
+  </div>`;
+  document.getElementById('sobGo').onclick=()=>{
+    const s=document.getElementById('sobStart').value;const r=parseFloat(document.getElementById('sobRate').value);
+    if(!s){alert('Podaj datę startu.');return;}
+    sob={start:s,rate:isNaN(r)?0:r};localStorage.setItem(SKEY,JSON.stringify(sob));renderSob();
+  };
+  const cl=document.getElementById('sobClear');
+  if(cl)cl.onclick=()=>{if(confirm('Wyłączyć i wyczyścić licznik?')){sob=null;localStorage.removeItem(SKEY);renderSob();}};
+}
+function tickSob(){
+  if(!sob||!sob.start)return;
+  const start=new Date(sob.start+'T00:00:00');const now=new Date();
+  let ms=now-start;if(ms<0)ms=0;const D=86400000;
+  const days=Math.floor(ms/D);const rem=ms-days*D;
+  const h=Math.floor(rem/3600000),m=Math.floor(rem%3600000/60000),s=Math.floor(rem%60000/1000);
+  const money=Math.floor((ms/D)*(sob.rate||0));
+  const dEl=document.getElementById('sobDays');if(!dEl)return;
+  dEl.textContent=days;
+  document.getElementById('sobClock').textContent=String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+  document.getElementById('sobMoney').textContent=money.toLocaleString('pl-PL')+' zł';
+  document.getElementById('sobFrom').textContent='od '+start.toLocaleDateString('pl-PL');
+}
+document.getElementById('resetBtn').addEventListener('click',()=>{
+  if(confirm('Wyczyścić cały postęp zadań? (Licznik trzeźwości zostaje.)')){state={};localStorage.removeItem(KEY);render();}
+});
+render();
+renderSob();
+setInterval(tickSob,1000);
+</script>
+</body>
+</html>
