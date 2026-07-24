@@ -100,7 +100,7 @@ body{
 .ready b{color:var(--gold2);font-size:12px;letter-spacing:1px;text-transform:uppercase;display:block;margin-bottom:3px}
 .ready p{font-size:14px;color:var(--tx)}
 
-/* daily grid (miesiąc 1) */
+/* daily grid */
 .daily-leg{color:var(--mut);font-size:12.5px;margin-bottom:10px}
 .daily-count{color:var(--gold2);font-weight:700;font-size:11px;margin-left:8px;font-variant-numeric:tabular-nums}
 .days{display:flex;flex-direction:column;gap:8px}
@@ -117,6 +117,11 @@ body{
 .chip.on .cb svg{opacity:1}
 .day-done{flex:none;font-size:11px;color:var(--mut2);font-variant-numeric:tabular-nums;width:26px;text-align:right}
 .day.full .day-done{color:var(--green)}
+.rate{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--mut);white-space:nowrap}
+.rate select{background:#0c121c;border:1px solid var(--line2);border-radius:8px;color:var(--gold2);font-weight:700;font-size:12.5px;padding:4px 7px;font-family:inherit;cursor:pointer}
+.rate select:focus{outline:none;border-color:var(--gold)}
+.week-score{margin-top:14px;text-align:right;font-size:13px;color:var(--mut);letter-spacing:.3px;border-top:1px solid var(--line);padding-top:12px}
+.week-score b{color:var(--gold2);font-size:17px;font-variant-numeric:tabular-nums;margin:0 2px}
 
 /* licznik trzeźwości */
 .sob{margin:8px 0 4px}
@@ -319,7 +324,11 @@ function render(){
     const id=c.dataset.id;state[id]=!state[id];localStorage.setItem(KEY,JSON.stringify(state));
     c.classList.toggle('on',!!state[id]);updateDay(c.closest('.day'));updateDaily(c.closest('.week'));
   }));
-  DATA.forEach((p,pi)=>p.weeks.forEach(w=>{const el=document.getElementById('wk'+w.n);updateWeek(el);el.querySelectorAll('.day').forEach(updateDay);updateDaily(el);}));
+  app.querySelectorAll('.rate select').forEach(s=>s.addEventListener('change',()=>{
+    const id=s.dataset.rid;if(s.value)state[id]=parseInt(s.value);else delete state[id];
+    localStorage.setItem(KEY,JSON.stringify(state));updateWeekRating(s.closest('.week'));
+  }));
+  DATA.forEach((p,pi)=>p.weeks.forEach(w=>{const el=document.getElementById('wk'+w.n);updateWeek(el);el.querySelectorAll('.day').forEach(updateDay);updateDaily(el);updateWeekRating(el);}));
   updateTop();
 }
 
@@ -357,11 +366,15 @@ function dailyHTML(w){
   for(let d=start;d<start+7;d++){
     const chips=RUBRICS.map(r=>{const id='d'+d+'-'+r.key;const on=state[id]?'on':'';
       return `<label class="chip ${on}" data-id="${id}"><i class="cb">${chk}</i>${r.short}</label>`;}).join('');
-    rows+=`<div class="day"><div class="day-no">Dzień ${d}</div><div class="chips">${chips}</div><span class="day-done"></span></div>`;
+    const rid='r'+d;const rv=state[rid];
+    const opts=['<option value="">–</option>'].concat([1,2,3,4,5,6,7,8,9,10].map(v=>`<option value="${v}" ${rv==v?'selected':''}>${v}</option>`)).join('');
+    const rate=`<label class="rate">Ocena <select data-rid="${rid}">${opts}</select></label>`;
+    rows+=`<div class="day"><div class="day-no">Dzień ${d}</div><div class="chips">${chips}</div>${rate}<span class="day-done"></span></div>`;
   }
   return `<div class="blk"><div class="blk-l">Codzienny plan — dni ${start}–${start+6} <span class="daily-count"></span></div>
-    <p class="daily-leg">Codziennie odhaczasz: Poranna rutyna · Wieczorna rutyna · Suplementacja · Plan dnia · Check lista.</p>
-    <div class="days">${rows}</div></div>`;
+    <p class="daily-leg">Codziennie odhaczasz 5 rubryk i wystawiasz ocenę dnia (1–10).</p>
+    <div class="days">${rows}</div>
+    <div class="week-score">Ocena tygodnia <b class="ws-val">0</b> / 70</div></div>`;
 }
 function updateDay(el){
   const chips=el.querySelectorAll('.chip');const on=[...chips].filter(c=>c.classList.contains('on')).length;
@@ -372,6 +385,11 @@ function updateDaily(el){
   const wc=el.querySelector('.daily-count');if(!wc)return;
   const chips=el.querySelectorAll('.day .chip');const on=[...chips].filter(c=>c.classList.contains('on')).length;
   wc.textContent=on+'/'+chips.length;
+}
+function updateWeekRating(el){
+  const sels=el.querySelectorAll('.rate select');let sum=0;
+  sels.forEach(s=>{const v=parseInt(s.value);if(!isNaN(v))sum+=v;});
+  const b=el.querySelector('.ws-val');if(b)b.textContent=sum;
 }
 function updateWeek(el){
   const boxes=el.querySelectorAll('.task');const done=[...boxes].filter(b=>b.classList.contains('checked')).length;
